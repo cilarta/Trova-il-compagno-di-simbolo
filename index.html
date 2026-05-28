@@ -516,7 +516,7 @@
     </div>
 
     <div class="space-y-4 mt-8">
-      <button class="btn-primary" onclick="showScreen('screen-host-setup')">
+      <button class="btn-primary" onclick="createGame()">
         <span>👑</span> Crea Partita (Host)
       </button>
 
@@ -550,27 +550,6 @@
         <div style="font-size: 1.5rem;">🏆</div>
         <div class="text-xs text-muted" style="margin-top: 4px;">Non perdere!</div>
       </div>
-    </div>
-  </div>
-</div>
-
-<!-- ========== SCREEN: HOST SETUP ========== -->
-<div id="screen-host-setup" class="screen">
-  <div class="container fade-in space-y-6" style="padding-top: 40px;">
-    <button class="btn-back" onclick="showScreen('screen-home')">← Indietro</button>
-
-    <div class="text-center space-y-2">
-      <span class="emoji-hero">👑</span>
-      <h1>Crea Partita</h1>
-      <p class="subtitle">Inserisci il tuo nome per creare la sala</p>
-    </div>
-
-    <div class="space-y-3">
-      <input type="text" id="host-name-input" placeholder="Il tuo nome..." maxlength="30" />
-      <div id="host-setup-error" class="alert alert-error hidden"></div>
-      <button class="btn-primary" id="host-create-btn" onclick="createGame()">
-        <span>✨</span> Crea Sala
-      </button>
     </div>
   </div>
 </div>
@@ -877,7 +856,7 @@ function shuffleArray(arr) {
 // STATE
 // =====================
 let state = {
-  role: null,        // 'host' | 'player'
+  role: null,
   gameCode: null,
   playerId: null,
   playerName: null,
@@ -948,16 +927,11 @@ window.goToJoin = function() {
 // HOST — CREATE GAME
 // =====================
 window.createGame = async function() {
-  const name = document.getElementById('host-name-input').value.trim();
-  if (!name) { showError('host-setup-error', 'Inserisci il tuo nome'); return; }
-  hideError('host-setup-error');
-  setLoading('host-create-btn', true);
-
   const gameCode = generateGameCode();
   const gameRef = ref(db, `games/${gameCode}`);
   await set(gameRef, {
     code: gameCode,
-    hostName: name,
+    hostName: 'Host',
     status: 'waiting',
     createdAt: Date.now(),
     players: {},
@@ -966,13 +940,11 @@ window.createGame = async function() {
 
   state.role = 'host';
   state.gameCode = gameCode;
-  setLoading('host-create-btn', false);
 
   setupHostWaiting(gameCode);
 };
 
 function setupHostWaiting(gameCode) {
-  // Update UI
   document.getElementById('host-display-code').textContent = gameCode;
   const joinUrl = `${window.location.href.split('?')[0]}?join=${gameCode}`;
   document.getElementById('host-join-url').textContent = joinUrl;
@@ -981,7 +953,6 @@ function setupHostWaiting(gameCode) {
 
   showScreen('screen-host-waiting');
 
-  // Listen to game
   clearListener();
   const gameRef = ref(db, `games/${gameCode}`);
   state.gameListener = gameRef;
@@ -1327,7 +1298,6 @@ window.submitCode = async function() {
   if (!player) { showError('pp-error', 'Errore: giocatore non trovato'); setLoading('pp-confirm-btn', false); return; }
   if (player.hasConfirmedPartner) { setLoading('pp-confirm-btn', false); return; }
 
-  // Find pair
   const pairs = game.pairs;
   let targetPair = null, targetPairId = null, isP1 = false;
   for (const [pid, p] of Object.entries(pairs)) {
@@ -1351,7 +1321,6 @@ window.submitCode = async function() {
     return;
   }
 
-  // Correct!
   const updates = {};
   updates[`games/${gameCode}/players/${playerId}/hasConfirmedPartner`] = true;
 
@@ -1417,7 +1386,6 @@ window.resetToHome = function() {
   clearListener();
   state = { role: null, gameCode: null, playerId: null, playerName: null, gameListener: null };
   document.getElementById('home-code-input').value = '';
-  document.getElementById('host-name-input').value = '';
   showScreen('screen-home');
 };
 
