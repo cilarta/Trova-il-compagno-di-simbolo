@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Memory Umano 🎭</title>
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f1a;
+      --bg2: #16162a;
+      --bg3: #1e1e35;
+      --card: #1e1e35;
+      --card2: #252540;
+      --border: #2e2e52;
+      --primary: #7c5cbf;
+      --primary-light: #9b7de0;
+      --primary-glow: rgba(124, 92, 191, 0.25);
+      --accent: #2ec4b6;
+      --accent-glow: rgba(46, 196, 182, 0.2);
+      --danger: #e05c5c;
+      --danger-bg: rgba(224, 92, 92, 0.12);
+      --success: #2ec4a0;
+      --success-bg: rgba(46, 196, 160, 0.12);
+      --warning: #f4a233;
+      --text: #e8e8f5;
+      --text2: #9898b8;
+      --text3: #5a5a7a;
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ===== LAYOUT ===== */
+    .screen {
+      display: none;
+      min-height: 100vh;
+      padding: 20px 16px 40px;
+    }
+    .screen.active { display: flex; flex-direction: column; align-items: center; }
+
+    .container { width: 100%; max-width: 440px; }
+
+    /* ===== TYPOGRAPHY ===== */
+    h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; }
+    h2 { font-size: 1.4rem; font-weight: 700; }
+    h3 { font-size: 1.1rem; font-weight: 600; }
+    .subtitle { color: var(--text2); font-size: 0.95rem; line-height: 1.6; }
+    .mono { font-family: 'Courier New', monospace; }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card-glow {
+      background: var(--card);
+      border: 1px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 0 30px var(--primary-glow);
+    }
+
+    /* ===== BUTTONS ===== */
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 24px;
+      width: 100%;
+      font-size: 1.05rem;
+      border-radius: var(--radius);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-light);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px var(--primary-glow);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--text2);
+      padding: 14px 24px;
+      width: 100%;
+      font-size: 1.05rem;
+      border-radius: var(--radius);
+    }
+    .btn-outline:hover:not(:disabled) { border-color: var(--primary); color: var(--primary-light); }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      border: 1.5px solid var(--danger);
+      color: var(--danger);
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+    }
+    .btn-danger:hover:not(:disabled) { background: var(--danger); color: #fff; }
+
+    .btn-back {
+      background: transparent;
+      color: var(--text2);
+      padding: 8px 0;
+      font-size: 0.9rem;
+      gap: 6px;
+    }
+    .btn-back:hover { color: var(--text); }
+
+    .btn-icon {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--text2);
+      padding: 8px;
+      border-radius: 8px;
+      width: 38px;
+      height: 38px;
+    }
+    .btn-icon:hover { color: var(--text); border-color: var(--primary); }
+
+    /* ===== INPUTS ===== */
+    input[type="text"], input[type="tel"] {
+      background: var(--bg3);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1.1rem;
+      padding: 14px 18px;
+      width: 100%;
+      transition: border-color 0.15s;
+      outline: none;
+    }
+    input[type="text"]:focus, input[type="tel"]:focus { border-color: var(--primary); }
+    input::placeholder { color: var(--text3); }
+    input.code-input {
+      text-align: center;
+      font-size: 2.2rem;
+      font-family: 'Courier New', monospace;
+      font-weight: 800;
+      letter-spacing: 0.5em;
+      padding: 18px;
+    }
+    input.game-code-input {
+      text-align: center;
+      font-size: 1.4rem;
+      font-family: 'Courier New', monospace;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+    }
+
+    /* ===== BADGES ===== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .badge-primary { background: var(--primary-glow); color: var(--primary-light); border: 1px solid var(--primary); }
+    .badge-success { background: var(--success-bg); color: var(--success); border: 1px solid var(--success); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger); }
+    .badge-muted { background: var(--bg3); color: var(--text2); border: 1px solid var(--border); }
+
+    /* ===== DIVIDER ===== */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text3);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ===== ALERTS ===== */
+    .alert {
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+    }
+    .alert-error { background: var(--danger-bg); border: 1px solid var(--danger); color: var(--danger); }
+    .alert-success { background: var(--success-bg); border: 1px solid var(--success); color: var(--success); }
+    .alert-warning { background: rgba(244, 162, 51, 0.12); border: 1px solid var(--warning); color: var(--warning); }
+    .alert-info { background: var(--primary-glow); border: 1px solid var(--primary); color: var(--primary-light); }
+
+    /* ===== UTILITY ===== */
+    .space-y-2 > * + * { margin-top: 8px; }
+    .space-y-3 > * + * { margin-top: 12px; }
+    .space-y-4 > * + * { margin-top: 16px; }
+    .space-y-5 > * + * { margin-top: 20px; }
+    .space-y-6 > * + * { margin-top: 24px; }
+    .space-y-8 > * + * { margin-top: 32px; }
+
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
+    .flex-1 { flex: 1; }
+    .wrap { flex-wrap: wrap; }
+
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .text-sm { font-size: 0.875rem; }
+    .text-xs { font-size: 0.75rem; }
+    .text-lg { font-size: 1.125rem; }
+    .text-xl { font-size: 1.25rem; }
+    .text-2xl { font-size: 1.5rem; }
+    .text-3xl { font-size: 1.875rem; }
+    .text-muted { color: var(--text2); }
+    .text-primary { color: var(--primary-light); }
+    .text-success { color: var(--success); }
+    .text-danger { color: var(--danger); }
+    .text-accent { color: var(--accent); }
+
+    .font-bold { font-weight: 700; }
+    .font-mono { font-family: 'Courier New', monospace; }
+    .tracking-widest { letter-spacing: 0.25em; }
+    .uppercase { text-transform: uppercase; }
+    .w-full { width: 100%; }
+    .hidden { display: none !important; }
+    .mt-1 { margin-top: 4px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-4 { margin-top: 16px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-4 { margin-bottom: 16px; }
+    .pt-8 { padding-top: 32px; }
+
+    /* ===== SPINNER ===== */
+    .spinner {
+      width: 20px; height: 20px;
+      border: 2.5px solid rgba(255,255,255,0.2);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== EMOJI BIG ===== */
+    .emoji-hero { font-size: 5rem; line-height: 1; display: block; margin: 0 auto; }
+    .emoji-symbol { font-size: 6rem; line-height: 1; display: block; margin: 0 auto; }
+
+    /* ===== SYMBOL PULSE ===== */
+    .symbol-anim {
+      animation: symbolPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    @keyframes symbolPop {
+      from { transform: scale(0) rotate(-180deg); opacity: 0; }
+      to { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    /* ===== PLAYER LIST ===== */
+    .player-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-12px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .player-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--primary-glow);
+      border: 1.5px solid var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700;
+      color: var(--primary-light);
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    /* ===== PAIR CARD ===== */
+    .pair-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: all 0.3s ease;
+      animation: slideIn 0.3s ease;
+    }
+    .pair-card.matched {
+      border-color: var(--success);
+      background: linear-gradient(135deg, var(--bg2), rgba(46, 196, 160, 0.05));
+    }
+    .pair-card.losing {
+      border-color: var(--danger);
+      background: linear-gradient(135deg, var(--bg2), rgba(224, 92, 92, 0.07));
+      animation: shake 0.5s ease infinite alternate;
+    }
+    @keyframes shake {
+      from { transform: translateX(-2px); }
+      to { transform: translateX(2px); }
+    }
+    .pair-symbol { font-size: 2.2rem; line-height: 1; flex-shrink: 0; }
+    .pair-names { flex: 1; min-width: 0; }
+    .pair-names .names { font-size: 0.9rem; font-weight: 600; }
+    .pair-status-icon { font-size: 1.4rem; flex-shrink: 0; }
+
+    /* ===== CONFIRM BADGES ===== */
+    .confirm-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
+    .confirm-badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .confirm-badge.yes { background: var(--success-bg); color: var(--success); border: 1px solid var(--success); }
+    .confirm-badge.no { background: var(--bg3); color: var(--text3); border: 1px solid var(--border); }
+
+    /* ===== QR CODE ===== */
+    .qr-wrapper {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 220px;
+      height: 220px;
+    }
+    .qr-wrapper img { width: 100%; height: 100%; object-fit: contain; }
+
+    /* ===== CODE DISPLAY ===== */
+    .code-display {
+      background: var(--bg3);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 0 24px var(--primary-glow);
+    }
+    .code-display .code-val {
+      font-family: 'Courier New', monospace;
+      font-size: 3rem;
+      font-weight: 900;
+      letter-spacing: 0.5em;
+      color: var(--primary-light);
+      text-shadow: 0 0 20px var(--primary-glow);
+    }
+
+    /* ===== PROGRESS BAR ===== */
+    .progress-bar {
+      height: 6px;
+      background: var(--bg3);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    /* ===== WAITING PULSE ===== */
+    .pulse-ring {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: var(--primary-glow);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto;
+      position: relative;
+    }
+    .pulse-ring::before {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      animation: pulseRing 2s ease-in-out infinite;
+      opacity: 0;
+    }
+    .pulse-ring::after {
+      content: '';
+      position: absolute;
+      inset: -18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--primary);
+      animation: pulseRing 2s ease-in-out 0.6s infinite;
+      opacity: 0;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.8); opacity: 0.5; }
+      100% { transform: scale(1.3); opacity: 0; }
+    }
+
+    /* ===== FADE ANIMATIONS ===== */
+    .fade-in {
+      animation: fadeIn 0.4s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== SCROLLABLE LIST ===== */
+    .scroll-list {
+      max-height: 280px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+    .scroll-list::-webkit-scrollbar { width: 4px; }
+    .scroll-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    /* ===== GRID STATS ===== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .stat-box {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-val { font-size: 2rem; font-weight: 900; color: var(--primary-light); }
+    .stat-label { font-size: 0.75rem; color: var(--text2); margin-top: 2px; }
+
+    /* ===== SECTION TITLE ===== */
+    .section-title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text3);
+      font-weight: 700;
+    }
+
+    /* ===== COPY ROW ===== */
+    .copy-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg3);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+    }
+    .copy-row .code-text {
+      flex: 1;
+      font-family: 'Courier New', monospace;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 0.3em;
+      color: var(--primary-light);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 400px) {
+      h1 { font-size: 1.7rem; }
+      .emoji-hero { font-size: 4rem; }
+      .emoji-symbol { font-size: 5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ========== SCREEN: HOME ========== -->
+<div id="screen-home" class="screen active">
+  <div class="container fade-in" style="padding-top: 60px;">
+    <div class="text-center space-y-4">
+      <span class="emoji-hero">🎭</span>
+      <div>
+        <h1>Memory Umano</h1>
+        <p class="subtitle mt-2">Trova la persona con il tuo stesso simbolo.<br>L'ultima coppia perde!</p>
+      </div>
+    </div>
+
+    <div class="space-y-4 mt-8">
+      <button class="btn-primary" onclick="showScreen('screen-host-setup')">
+        <span>👑</span> Crea Partita (Host)
+      </button>
+
+      <div class="divider">oppure entra come giocatore</div>
+
+      <div class="space-y-3">
+        <input
+          type="text"
+          id="home-code-input"
+          class="game-code-input"
+          placeholder="CODICE"
+          maxlength="6"
+          oninput="this.value = this.value.toUpperCase()"
+        />
+        <button class="btn-outline" onclick="goToJoin()">
+          <span>🎯</span> Entra nella Partita
+        </button>
+      </div>
+    </div>
+
+    <div style="margin-top: 48px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: center;">
+      <div class="stat-box">
+        <div style="font-size: 1.5rem;">👥</div>
+        <div class="text-xs text-muted" style="margin-top: 4px;">Entra in sala</div>
+      </div>
+      <div class="stat-box">
+        <div style="font-size: 1.5rem;">⚡</div>
+        <div class="text-xs text-muted" style="margin-top: 4px;">Trova il match</div>
+      </div>
+      <div class="stat-box">
+        <div style="font-size: 1.5rem;">🏆</div>
+        <div class="text-xs text-muted" style="margin-top: 4px;">Non perdere!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SCREEN: HOST SETUP ========== -->
+<div id="screen-host-setup" class="screen">
+  <div class="container fade-in space-y-6" style="padding-top: 40px;">
+    <button class="btn-back" onclick="showScreen('screen-home')">← Indietro</button>
+
+    <div class="text-center space-y-2">
+      <span class="emoji-hero">👑</span>
+      <h1>Crea Partita</h1>
+      <p class="subtitle">Inserisci il tuo nome per creare la sala</p>
+    </div>
+
+    <div class="space-y-3">
+      <input type="text" id="host-name-input" placeholder="Il tuo nome..." maxlength="30" />
+      <div id="host-setup-error" class="alert alert-error hidden"></div>
+      <button class="btn-primary" id="host-create-btn" onclick="createGame()">
+        <span>✨</span> Crea Sala
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SCREEN: HOST WAITING ========== -->
+<div id="screen-host-waiting" class="screen">
+  <div class="container fade-in space-y-5" style="padding-top: 24px;">
+    <div class="flex items-center justify-between">
+      <h2>Sala d'Attesa</h2>
+      <button class="btn-danger text-sm" onclick="cancelGame()" style="padding: 8px 14px; font-size: 0.8rem;">Annulla</button>
+    </div>
+
+    <!-- Code row -->
+    <div class="copy-row">
+      <span class="code-text" id="host-display-code">------</span>
+      <button class="btn-icon" onclick="copyCode()" title="Copia codice">📋</button>
+    </div>
+
+    <!-- QR -->
+    <div class="card text-center space-y-3">
+      <p class="section-title">Scansiona per entrare</p>
+      <div style="display: flex; justify-content: center;">
+        <div class="qr-wrapper">
+          <img id="host-qr-img" src="" alt="QR Code" />
+        </div>
+      </div>
+      <p class="text-xs text-muted" id="host-join-url" style="word-break: break-all;"></p>
+    </div>
+
+    <!-- Players -->
+    <div class="card space-y-3">
+      <div class="flex items-center justify-between">
+        <h3>Giocatori</h3>
+        <span class="badge badge-primary" id="host-player-count">0</span>
+      </div>
+      <div class="scroll-list space-y-2" id="host-player-list">
+        <p class="text-sm text-muted text-center" style="padding: 12px 0;">Nessun giocatore ancora...</p>
+      </div>
+    </div>
+
+    <div id="host-waiting-error" class="alert alert-error hidden"></div>
+
+    <button class="btn-primary" id="host-start-btn" onclick="startGame()">
+      <span>▶️</span> Avvia Partita
+    </button>
+    <p class="text-xs text-muted text-center" id="host-min-players-msg">Servono almeno 2 giocatori</p>
+  </div>
+</div>
+
+<!-- ========== SCREEN: HOST PLAYING ========== -->
+<div id="screen-host-playing" class="screen">
+  <div class="container fade-in space-y-5" style="padding-top: 24px;">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2>Partita in Corso</h2>
+        <p class="text-xs text-muted mono" id="host-playing-code"></p>
+      </div>
+      <span class="badge badge-primary" id="host-pairs-badge">0/0</span>
+    </div>
+
+    <!-- Progress -->
+    <div>
+      <div class="flex justify-between text-xs text-muted mb-2">
+        <span>Coppie trovate</span>
+        <span id="host-progress-text">0/0</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="host-progress-bar" style="width: 0%"></div></div>
+    </div>
+
+    <!-- Last pair warning -->
+    <div id="last-pair-warning" class="alert alert-danger hidden text-center">
+      💀 Ultima coppia rimasta — stanno per perdere!
+    </div>
+
+    <!-- Pairs list -->
+    <div>
+      <p class="section-title mb-2">Stato Coppie</p>
+      <div class="space-y-3" id="host-pairs-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SCREEN: HOST FINISHED ========== -->
+<div id="screen-host-finished" class="screen">
+  <div class="container fade-in space-y-5" style="padding-top: 32px;">
+    <div class="text-center space-y-2">
+      <span class="emoji-hero">🏁</span>
+      <h1>Partita Terminata!</h1>
+    </div>
+
+    <div>
+      <p class="section-title mb-2">Classifica Finale</p>
+      <div class="space-y-3" id="host-final-pairs"></div>
+    </div>
+
+    <button class="btn-primary" onclick="resetToHome()">
+      <span>🔄</span> Nuova Partita
+    </button>
+  </div>
+</div>
+
+<!-- ========== SCREEN: JOIN ========== -->
+<div id="screen-join" class="screen">
+  <div class="container fade-in space-y-6" style="padding-top: 40px;">
+    <button class="btn-back" onclick="showScreen('screen-home')">← Indietro</button>
+
+    <div class="text-center space-y-2">
+      <span class="emoji-hero">🎯</span>
+      <h1>Unisciti</h1>
+      <p class="subtitle">Codice: <span class="font-mono font-bold text-primary tracking-widest" id="join-code-display"></span></p>
+    </div>
+
+    <div class="space-y-3">
+      <input type="text" id="join-name-input" placeholder="Il tuo nome..." maxlength="30" />
+      <div id="join-error" class="alert alert-error hidden"></div>
+      <button class="btn-primary" id="join-btn" onclick="joinGame()">
+        <span>🚪</span> Entra
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SCREEN: PLAYER WAITING ========== -->
+<div id="screen-player-waiting" class="screen">
+  <div class="container fade-in text-center space-y-6" style="padding-top: 80px;">
+    <div class="pulse-ring">
+      <span style="font-size: 2rem;">⏳</span>
+    </div>
+    <div>
+      <h2>Sei dentro, <span id="pw-player-name"></span>!</h2>
+      <p class="subtitle mt-2">In attesa che l'host avvii la partita...</p>
+    </div>
+    <div class="badge badge-muted" style="margin: 0 auto; width: fit-content;">
+      👥 <span id="pw-player-count">0</span> giocatori in sala
+    </div>
+  </div>
+</div>
+
+<!-- ========== SCREEN: PLAYER PLAYING ========== -->
+<div id="screen-player-playing" class="screen">
+  <div class="container fade-in space-y-6" style="padding-top: 32px;">
+    <!-- Symbol -->
+    <div class="card-glow text-center space-y-2">
+      <p class="section-title">Il tuo simbolo</p>
+      <span class="emoji-symbol symbol-anim" id="pp-symbol">🎭</span>
+      <p class="text-sm text-muted">Trova chi ha lo stesso simbolo!</p>
+    </div>
+
+    <!-- My code -->
+    <div class="code-display">
+      <p class="section-title mb-3">Il tuo codice segreto</p>
+      <div class="code-val" id="pp-my-code">···</div>
+      <p class="text-xs text-muted mt-2">Digli questo codice quando lo trovi</p>
+    </div>
+
+    <!-- Enter partner code -->
+    <div class="card space-y-4">
+      <div class="text-center">
+        <h3>Inserisci il codice del partner</h3>
+        <p class="text-sm text-muted mt-1">Le 3 cifre che vedi sul suo telefono</p>
+      </div>
+      <input
+        type="tel"
+        id="pp-code-input"
+        class="code-input"
+        placeholder="· · ·"
+        maxlength="3"
+        inputmode="numeric"
+        pattern="[0-9]*"
+        oninput="this.value = this.value.replace(/\D/g,'').slice(0,3)"
+      />
+      <div id="pp-error" class="alert alert-error hidden"></div>
+      <button class="btn-primary" id="pp-confirm-btn" onclick="submitCode()">
+        <span>✅</span> Conferma
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SCREEN: PLAYER WAITING PARTNER ========== -->
+<div id="screen-player-waiting-partner" class="screen">
+  <div class="container fade-in text-center space-y-6" style="padding-top: 80px;">
+    <div class="pulse-ring">
+      <span style="font-size: 2rem;">🤝</span>
+    </div>
+    <div>
+      <h2>Codice Inviato!</h2>
+      <p class="subtitle mt-2">In attesa che il tuo partner inserisca il tuo codice...</p>
+    </div>
+    <div class="card space-y-2">
+      <p class="text-sm text-muted">Ricordagli il tuo codice se necessario:</p>
+      <div class="code-val" id="pwp-my-code">···</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SCREEN: PLAYER MATCHED ========== -->
+<div id="screen-player-matched" class="screen">
+  <div class="container fade-in text-center space-y-6" style="padding-top: 80px;">
+    <span class="emoji-hero" style="animation: symbolPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);">✅</span>
+    <div>
+      <h2 class="text-success">Match Confermato!</h2>
+      <p class="subtitle mt-2">Entrambi avete confermato. Ottimo lavoro!</p>
+    </div>
+    <div class="badge badge-success" style="margin: 0 auto; width: fit-content; font-size: 0.9rem; padding: 8px 20px;">
+      🏅 Coppia trovata!
+    </div>
+    <p class="text-sm text-muted">Aspetta la fine della partita...</p>
+  </div>
+</div>
+
+<!-- ========== SCREEN: PLAYER FINISHED ========== -->
+<div id="screen-player-finished" class="screen">
+  <div class="container fade-in text-center space-y-6" style="padding-top: 60px;">
+    <span class="emoji-hero" id="pf-emoji">🎉</span>
+    <div>
+      <h1 id="pf-title">Partita Finita!</h1>
+      <p class="subtitle mt-2" id="pf-subtitle"></p>
+    </div>
+    <button class="btn-primary" onclick="resetToHome()">
+      <span>🏠</span> Torna alla Home
+    </button>
+  </div>
+</div>
+
+<!-- ===================================================
+     JAVASCRIPT — TUTTA LA LOGICA DEL GIOCO
+     =================================================== -->
+<script type="module">
+
+// =====================
+// FIREBASE CONFIG
+// =====================
+const firebaseConfig = {
+  apiKey: "AIzaSyBs3ewj0h9Dj5-WB-L5rmE3xLzPbdFESmY",
+  authDomain: "simboli-accoppiati.firebaseapp.com",
+  databaseURL: "https://simboli-accoppiati-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "simboli-accoppiati",
+  storageBucket: "simboli-accoppiati.firebasestorage.app",
+  messagingSenderId: "260302870378",
+  appId: "1:260302870378:web:31fec4bd4f2907a6877713"
+};
+
+// =====================
+// FIREBASE INIT
+// =====================
+let db, ref, set, get, push, update, remove, onValue, off;
+
+async function initFirebase() {
+  const { initializeApp } = await import("https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js");
+  const fb = await import("https://www.gstatic.com/firebasejs/12.13.0/firebase-database.js");
+  const app = initializeApp(firebaseConfig);
+  db = fb.getDatabase(app);
+  ref = fb.ref;
+  set = fb.set;
+  get = fb.get;
+  push = fb.push;
+  update = fb.update;
+  remove = fb.remove;
+  onValue = fb.onValue;
+  off = fb.off;
+}
+
+// =====================
+// SYMBOLS
+// =====================
+const SYMBOLS = [
+  "🦊","🐲","🦋","🌸","🔮","⚡","🎭","🌙",
+  "🦅","🐙","🎪","🌊","🔥","❄️","🌈","⭐",
+  "🦁","🐺","🦄","🌻","💎","🎯","🏔️","🌀",
+  "🦚","🐉","🦇","🌵","🎸","🚀","🏰","🌋",
+  "🦜","🐬","🦎","🍄","🎨","⚓","🗡️","🧊",
+  "🦈","🐝","🦂","🌺","💫","🎲","🧭","🔔",
+  "🦉","🐾","🦐","🌴","🎵","⚙️","🧿","🪐",
+  "🦩","🐊","🦞","🌾","🎻","🛡️","🔱","💀",
+  "🦢","🐋","🦗","🌿","🎹","⛵","🗿","🪶",
+  "🦖","🐍","🦔","🍀","🎺","🏹","🧬","🪸",
+  "🦭","🐆","🦑","🌼","🎷","⚔️","🧲","🪷",
+  "🦮","🐘","🦏","🌱","🪘","🛸","🧪","🪨",
+  "🦬","🐄","🦘","🍁","🪗","🛶","🧫","🪵"
+];
+
+function generateGameCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "";
+  for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return code;
+}
+
+function generate3DigitCode() {
+  return String(Math.floor(100 + Math.random() * 900));
+}
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// =====================
+// STATE
+// =====================
+let state = {
+  role: null,        // 'host' | 'player'
+  gameCode: null,
+  playerId: null,
+  playerName: null,
+  gameListener: null,
+};
+
+function clearListener() {
+  if (state.gameListener) {
+    off(state.gameListener);
+    state.gameListener = null;
+  }
+}
+
+// =====================
+// SCREEN NAVIGATION
+// =====================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) {
+    el.classList.add('active');
+    el.scrollTop = 0;
+    window.scrollTo(0, 0);
+  }
+}
+window.showScreen = showScreen;
+
+// =====================
+// UTILS UI
+// =====================
+function setLoading(btnId, loading) {
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  btn.disabled = loading;
+  if (loading) {
+    btn._origHTML = btn.innerHTML;
+    btn.innerHTML = '<div class="spinner"></div>';
+  } else if (btn._origHTML) {
+    btn.innerHTML = btn._origHTML;
+  }
+}
+
+function showError(elId, msg) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.remove('hidden');
+}
+function hideError(elId) {
+  const el = document.getElementById(elId);
+  if (el) el.classList.add('hidden');
+}
+
+// =====================
+// HOME
+// =====================
+window.goToJoin = function() {
+  const code = document.getElementById('home-code-input').value.trim().toUpperCase();
+  if (!code || code.length < 4) { alert("Inserisci un codice valido"); return; }
+  document.getElementById('join-code-display').textContent = code;
+  document.getElementById('join-name-input').value = '';
+  hideError('join-error');
+  state.gameCode = code;
+  showScreen('screen-join');
+};
+
+// =====================
+// HOST — CREATE GAME
+// =====================
+window.createGame = async function() {
+  const name = document.getElementById('host-name-input').value.trim();
+  if (!name) { showError('host-setup-error', 'Inserisci il tuo nome'); return; }
+  hideError('host-setup-error');
+  setLoading('host-create-btn', true);
+
+  const gameCode = generateGameCode();
+  const gameRef = ref(db, `games/${gameCode}`);
+  await set(gameRef, {
+    code: gameCode,
+    hostName: name,
+    status: 'waiting',
+    createdAt: Date.now(),
+    players: {},
+    pairs: {},
+  });
+
+  state.role = 'host';
+  state.gameCode = gameCode;
+  setLoading('host-create-btn', false);
+
+  setupHostWaiting(gameCode);
+};
+
+function setupHostWaiting(gameCode) {
+  // Update UI
+  document.getElementById('host-display-code').textContent = gameCode;
+  const joinUrl = `${window.location.href.split('?')[0]}?join=${gameCode}`;
+  document.getElementById('host-join-url').textContent = joinUrl;
+  document.getElementById('host-qr-img').src =
+    `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(joinUrl)}&bgcolor=ffffff&color=1a1a2e&margin=8`;
+
+  showScreen('screen-host-waiting');
+
+  // Listen to game
+  clearListener();
+  const gameRef = ref(db, `games/${gameCode}`);
+  state.gameListener = gameRef;
+  onValue(gameRef, (snap) => {
+    if (!snap.exists()) return;
+    const game = snap.val();
+
+    if (game.status === 'waiting') {
+      renderHostWaiting(game);
+    } else if (game.status === 'playing') {
+      renderHostPlaying(game);
+    } else if (game.status === 'finished') {
+      renderHostFinished(game);
+    }
+  });
+}
+
+function renderHostWaiting(game) {
+  const players = game.players || {};
+  const count = Object.keys(players).length;
+  document.getElementById('host-player-count').textContent = count;
+
+  const list = document.getElementById('host-player-list');
+  if (count === 0) {
+    list.innerHTML = '<p class="text-sm text-muted text-center" style="padding:12px 0;">Nessun giocatore ancora...</p>';
+  } else {
+    list.innerHTML = Object.entries(players).map(([id, p]) => `
+      <div class="player-item">
+        <div class="player-avatar">${(p.name || '?')[0].toUpperCase()}</div>
+        <span style="font-size:0.9rem; font-weight:600;">${p.name}</span>
+      </div>
+    `).join('');
+  }
+
+  const canStart = count >= 2;
+  document.getElementById('host-start-btn').disabled = !canStart;
+  document.getElementById('host-min-players-msg').classList.toggle('hidden', canStart);
+  document.getElementById('host-start-btn').innerHTML =
+    canStart
+      ? `<span>▶️</span> Avvia Partita (${count} giocatori)`
+      : `<span>▶️</span> Avvia Partita`;
+}
+
+window.copyCode = function() {
+  navigator.clipboard.writeText(state.gameCode).then(() => {
+    const btn = event.currentTarget;
+    btn.textContent = '✅';
+    setTimeout(() => { btn.textContent = '📋'; }, 1500);
+  });
+};
+
+window.cancelGame = async function() {
+  if (!confirm("Vuoi davvero annullare la partita?")) return;
+  clearListener();
+  if (state.gameCode) await remove(ref(db, `games/${state.gameCode}`));
+  state.gameCode = null;
+  state.role = null;
+  showScreen('screen-home');
+};
+
+// =====================
+// HOST — START GAME
+// =====================
+window.startGame = async function() {
+  setLoading('host-start-btn', true);
+  hideError('host-waiting-error');
+
+  const playersSnap = await get(ref(db, `games/${state.gameCode}/players`));
+  if (!playersSnap.exists()) {
+    showError('host-waiting-error', 'Nessun giocatore nella partita');
+    setLoading('host-start-btn', false);
+    return;
+  }
+
+  const players = playersSnap.val();
+  const playerIds = Object.keys(players);
+
+  if (playerIds.length < 2) {
+    showError('host-waiting-error', 'Servono almeno 2 giocatori');
+    setLoading('host-start-btn', false);
+    return;
+  }
+
+  let activePlayers = [...playerIds];
+  let soloPlayer = null;
+  if (activePlayers.length % 2 !== 0) {
+    soloPlayer = activePlayers.pop();
+  }
+
+  const numPairs = activePlayers.length / 2;
+  const symbols = shuffleArray(SYMBOLS).slice(0, numPairs);
+  const shuffledPlayers = shuffleArray(activePlayers);
+
+  const updates = {};
+  const pairs = {};
+
+  for (let i = 0; i < numPairs; i++) {
+    const symbol = symbols[i];
+    const p1 = shuffledPlayers[i * 2];
+    const p2 = shuffledPlayers[i * 2 + 1];
+    let code1 = generate3DigitCode();
+    let code2 = generate3DigitCode();
+    while (code2 === code1) code2 = generate3DigitCode();
+
+    updates[`games/${state.gameCode}/players/${p1}/symbol`] = symbol;
+    updates[`games/${state.gameCode}/players/${p1}/code`] = code1;
+    updates[`games/${state.gameCode}/players/${p2}/symbol`] = symbol;
+    updates[`games/${state.gameCode}/players/${p2}/code`] = code2;
+
+    pairs[`pair_${i}`] = {
+      symbol, player1: p1, player2: p2,
+      player1Confirmed: false, player2Confirmed: false,
+      matched: false, matchedAt: null,
+    };
+  }
+
+  if (soloPlayer) {
+    updates[`games/${state.gameCode}/players/${soloPlayer}/symbol`] = "🎉";
+    updates[`games/${state.gameCode}/players/${soloPlayer}/code`] = "000";
+    updates[`games/${state.gameCode}/players/${soloPlayer}/partnerConfirmed`] = true;
+    updates[`games/${state.gameCode}/players/${soloPlayer}/hasConfirmedPartner`] = true;
+  }
+
+  updates[`games/${state.gameCode}/status`] = 'playing';
+  updates[`games/${state.gameCode}/startedAt`] = Date.now();
+  updates[`games/${state.gameCode}/pairs`] = pairs;
+  updates[`games/${state.gameCode}/totalPairs`] = numPairs;
+  updates[`games/${state.gameCode}/matchedPairs`] = 0;
+
+  await update(ref(db), updates);
+  setLoading('host-start-btn', false);
+};
+
+// =====================
+// HOST — PLAYING
+// =====================
+function renderHostPlaying(game) {
+  showScreen('screen-host-playing');
+  document.getElementById('host-playing-code').textContent = game.code;
+
+  const matched = game.matchedPairs || 0;
+  const total = game.totalPairs || 0;
+  const pct = total > 0 ? Math.round((matched / total) * 100) : 0;
+  const remaining = total - matched;
+
+  document.getElementById('host-pairs-badge').textContent = `${matched}/${total}`;
+  document.getElementById('host-progress-text').textContent = `${matched}/${total}`;
+  document.getElementById('host-progress-bar').style.width = `${pct}%`;
+
+  const warning = document.getElementById('last-pair-warning');
+  warning.classList.toggle('hidden', !(remaining === 1 && total > 1));
+
+  renderPairsList('host-pairs-list', game, false);
+}
+
+// =====================
+// HOST — FINISHED
+// =====================
+function renderHostFinished(game) {
+  showScreen('screen-host-finished');
+  renderPairsList('host-final-pairs', game, true);
+}
+
+// =====================
+// PAIRS LIST RENDERER
+// =====================
+function renderPairsList(containerId, game, showAll) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const pairs = game.pairs || {};
+  const players = game.players || {};
+
+  const sorted = Object.entries(pairs).sort(([, a], [, b]) => {
+    if (a.matched && !b.matched) return -1;
+    if (!a.matched && b.matched) return 1;
+    if (a.matched && b.matched) return (a.matchedAt || 0) - (b.matchedAt || 0);
+    return 0;
+  });
+
+  let matchOrder = 0;
+
+  container.innerHTML = sorted.map(([pairId, pair]) => {
+    const p1 = players[pair.player1] || {};
+    const p2 = players[pair.player2] || {};
+    const isLosing = game.losingPair === pairId;
+
+    let cardClass = 'pair-card';
+    if (isLosing) cardClass += ' losing';
+    else if (pair.matched) cardClass += ' matched';
+
+    let statusIcon = '';
+    if (isLosing) {
+      statusIcon = '<span title="Ultimi!">💀</span>';
+    } else if (pair.matched) {
+      matchOrder++;
+      statusIcon = `<div style="text-align:center"><span style="font-size:1.4rem;">✅</span><br><span style="font-size:0.7rem;color:var(--success);">#${matchOrder}</span></div>`;
+    } else {
+      statusIcon = '<span style="font-size:1.2rem;opacity:0.5;animation:spin 2s linear infinite;">⏳</span>';
+    }
+
+    const c1class = pair.player1Confirmed ? 'yes' : 'no';
+    const c2class = pair.player2Confirmed ? 'yes' : 'no';
+    const c1icon = pair.player1Confirmed ? '✓' : '·';
+    const c2icon = pair.player2Confirmed ? '✓' : '·';
+
+    return `
+      <div class="${cardClass}">
+        <div class="pair-symbol">${pair.symbol}</div>
+        <div class="pair-names flex-1">
+          <div class="names">${p1.name || '?'} & ${p2.name || '?'}</div>
+          <div class="confirm-badges">
+            <span class="confirm-badge ${c1class}">${c1icon} ${(p1.name||'?').split(' ')[0]}</span>
+            <span class="confirm-badge ${c2class}">${c2icon} ${(p2.name||'?').split(' ')[0]}</span>
+          </div>
+        </div>
+        <div class="pair-status-icon">${statusIcon}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// =====================
+// JOIN GAME
+// =====================
+window.joinGame = async function() {
+  const name = document.getElementById('join-name-input').value.trim();
+  if (!name) { showError('join-error', 'Inserisci il tuo nome'); return; }
+  hideError('join-error');
+  setLoading('join-btn', true);
+
+  const gameCode = state.gameCode;
+  const gameSnap = await get(ref(db, `games/${gameCode}`));
+
+  if (!gameSnap.exists()) {
+    showError('join-error', 'Partita non trovata');
+    setLoading('join-btn', false);
+    return;
+  }
+
+  const game = gameSnap.val();
+  if (game.status !== 'waiting') {
+    showError('join-error', 'La partita è già iniziata');
+    setLoading('join-btn', false);
+    return;
+  }
+
+  const playersRef = ref(db, `games/${gameCode}/players`);
+  const newRef = push(playersRef);
+  const playerId = newRef.key;
+
+  await set(newRef, {
+    name,
+    joinedAt: Date.now(),
+    symbol: null,
+    code: null,
+    partnerConfirmed: false,
+    hasConfirmedPartner: false,
+  });
+
+  state.role = 'player';
+  state.playerId = playerId;
+  state.playerName = name;
+  setLoading('join-btn', false);
+
+  setupPlayerListener(gameCode, playerId, name);
+};
+
+// =====================
+// PLAYER LISTENER
+// =====================
+function setupPlayerListener(gameCode, playerId, playerName) {
+  document.getElementById('pw-player-name').textContent = playerName;
+  showScreen('screen-player-waiting');
+
+  clearListener();
+  const gameRef = ref(db, `games/${gameCode}`);
+  state.gameListener = gameRef;
+
+  onValue(gameRef, (snap) => {
+    if (!snap.exists()) return;
+    const game = snap.val();
+    const player = game.players?.[playerId];
+    if (!player) return;
+
+    if (game.status === 'waiting') {
+      const count = Object.keys(game.players || {}).length;
+      document.getElementById('pw-player-count').textContent = count;
+      showScreen('screen-player-waiting');
+    } else if (game.status === 'playing') {
+      renderPlayerPlaying(game, player, playerId);
+    } else if (game.status === 'finished') {
+      renderPlayerFinished(game, player, playerId);
+    }
+  });
+}
+
+// =====================
+// PLAYER — PLAYING
+// =====================
+function renderPlayerPlaying(game, player, playerId) {
+  if (player.partnerConfirmed) {
+    showScreen('screen-player-matched');
+    return;
+  }
+
+  if (player.hasConfirmedPartner) {
+    document.getElementById('pwp-my-code').textContent = player.code;
+    showScreen('screen-player-waiting-partner');
+    return;
+  }
+
+  document.getElementById('pp-symbol').textContent = player.symbol || '🎭';
+  document.getElementById('pp-my-code').textContent = player.code || '···';
+  document.getElementById('pp-code-input').value = '';
+  hideError('pp-error');
+  showScreen('screen-player-playing');
+}
+
+// =====================
+// PLAYER — SUBMIT CODE
+// =====================
+window.submitCode = async function() {
+  const entered = document.getElementById('pp-code-input').value.trim();
+  if (!entered || entered.length !== 3) { showError('pp-error', 'Inserisci un codice di 3 cifre'); return; }
+  hideError('pp-error');
+  setLoading('pp-confirm-btn', true);
+
+  const gameCode = state.gameCode;
+  const playerId = state.playerId;
+
+  const gameSnap = await get(ref(db, `games/${gameCode}`));
+  if (!gameSnap.exists()) {
+    showError('pp-error', 'Partita non trovata');
+    setLoading('pp-confirm-btn', false);
+    return;
+  }
+
+  const game = gameSnap.val();
+  const players = game.players;
+  const player = players[playerId];
+
+  if (!player) { showError('pp-error', 'Errore: giocatore non trovato'); setLoading('pp-confirm-btn', false); return; }
+  if (player.hasConfirmedPartner) { setLoading('pp-confirm-btn', false); return; }
+
+  // Find pair
+  const pairs = game.pairs;
+  let targetPair = null, targetPairId = null, isP1 = false;
+  for (const [pid, p] of Object.entries(pairs)) {
+    if (p.player1 === playerId || p.player2 === playerId) {
+      targetPair = p; targetPairId = pid;
+      isP1 = p.player1 === playerId;
+      break;
+    }
+  }
+
+  if (!targetPair) { showError('pp-error', 'Coppia non trovata'); setLoading('pp-confirm-btn', false); return; }
+
+  const partnerId = isP1 ? targetPair.player2 : targetPair.player1;
+  const partnerCode = players[partnerId]?.code;
+
+  if (entered !== partnerCode) {
+    showError('pp-error', '❌ Codice errato! Riprova.');
+    document.getElementById('pp-code-input').value = '';
+    document.getElementById('pp-code-input').focus();
+    setLoading('pp-confirm-btn', false);
+    return;
+  }
+
+  // Correct!
+  const updates = {};
+  updates[`games/${gameCode}/players/${playerId}/hasConfirmedPartner`] = true;
+
+  if (isP1) updates[`games/${gameCode}/pairs/${targetPairId}/player1Confirmed`] = true;
+  else updates[`games/${gameCode}/pairs/${targetPairId}/player2Confirmed`] = true;
+
+  const otherConfirmed = isP1 ? targetPair.player2Confirmed : targetPair.player1Confirmed;
+
+  if (otherConfirmed) {
+    updates[`games/${gameCode}/pairs/${targetPairId}/matched`] = true;
+    updates[`games/${gameCode}/pairs/${targetPairId}/matchedAt`] = Date.now();
+    updates[`games/${gameCode}/matchedPairs`] = (game.matchedPairs || 0) + 1;
+    updates[`games/${gameCode}/players/${playerId}/partnerConfirmed`] = true;
+    updates[`games/${gameCode}/players/${partnerId}/partnerConfirmed`] = true;
+
+    const totalPairs = game.totalPairs;
+    const newMatched = (game.matchedPairs || 0) + 1;
+
+    if (totalPairs === 1) {
+      updates[`games/${gameCode}/status`] = 'finished';
+      updates[`games/${gameCode}/finishedAt`] = Date.now();
+    } else if (newMatched >= totalPairs - 1) {
+      updates[`games/${gameCode}/status`] = 'finished';
+      updates[`games/${gameCode}/finishedAt`] = Date.now();
+      for (const [pId, p] of Object.entries(pairs)) {
+        if (pId !== targetPairId && !p.matched) {
+          updates[`games/${gameCode}/losingPair`] = pId;
+          break;
+        }
+      }
+    }
+  }
+
+  await update(ref(db), updates);
+  setLoading('pp-confirm-btn', false);
+};
+
+// =====================
+// PLAYER — FINISHED
+// =====================
+function renderPlayerFinished(game, player, playerId) {
+  const myPairEntry = Object.entries(game.pairs || {}).find(
+    ([, p]) => p.player1 === playerId || p.player2 === playerId
+  );
+  const isLoser = myPairEntry && game.losingPair === myPairEntry[0];
+
+  document.getElementById('pf-emoji').textContent = isLoser ? '💀' : '🎉';
+  document.getElementById('pf-title').textContent = isLoser ? 'Hai Perso!' : 'Partita Finita!';
+  document.getElementById('pf-subtitle').textContent = isLoser
+    ? 'Siete l\'ultima coppia rimasta... 😅'
+    : player.partnerConfirmed
+      ? 'Bravo! Hai trovato il tuo match in tempo! 🏅'
+      : 'La partita è terminata.';
+
+  clearListener();
+  showScreen('screen-player-finished');
+}
+
+// =====================
+// RESET
+// =====================
+window.resetToHome = function() {
+  clearListener();
+  state = { role: null, gameCode: null, playerId: null, playerName: null, gameListener: null };
+  document.getElementById('home-code-input').value = '';
+  document.getElementById('host-name-input').value = '';
+  showScreen('screen-home');
+};
+
+// =====================
+// CHECK URL PARAMS (QR scan)
+// =====================
+function checkUrlParams() {
+  const params = new URLSearchParams(window.location.search);
+  const joinCode = params.get('join');
+  if (joinCode) {
+    state.gameCode = joinCode.toUpperCase();
+    document.getElementById('join-code-display').textContent = joinCode.toUpperCase();
+    document.getElementById('join-name-input').value = '';
+    hideError('join-error');
+    showScreen('screen-join');
+  }
+}
+
+// =====================
+// BOOT
+// =====================
+initFirebase().then(() => {
+  checkUrlParams();
+  console.log("🎭 Memory Umano pronto!");
+});
+
+</script>
+</body>
+</html>
