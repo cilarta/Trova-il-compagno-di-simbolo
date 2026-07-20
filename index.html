@@ -967,6 +967,7 @@ function setupHostWaiting(gameCode) {
     } else if (game.status === 'finished') {
       renderHostFinished(game);
     }
+  });
 }
 
 function renderHostWaiting(game) {
@@ -987,7 +988,7 @@ const list = document.getElementById('host-player-list');
         <button class="btn-icon" style="width:28px; height:28px; font-size:0.8rem; border-color:var(--danger);" onclick="removePlayer('${id}')" title="Rimuovi giocatore">❌</button>
       </div>
     `).join('');
-  }  }
+  }
 
   const canStart = count >= 2;
   document.getElementById('host-start-btn').disabled = !canStart;
