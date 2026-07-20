@@ -975,17 +975,20 @@ function renderHostWaiting(game) {
   const count = Object.keys(players).length;
   document.getElementById('host-player-count').textContent = count;
 
-  const list = document.getElementById('host-player-list');
+const list = document.getElementById('host-player-list');
   if (count === 0) {
     list.innerHTML = '<p class="text-sm text-muted text-center" style="padding:12px 0;">Nessun giocatore ancora...</p>';
   } else {
     list.innerHTML = Object.entries(players).map(([id, p]) => `
-      <div class="player-item">
-        <div class="player-avatar">${(p.name || '?')[0].toUpperCase()}</div>
-        <span style="font-size:0.9rem; font-weight:600;">${p.name}</span>
+      <div class="player-item justify-between">
+        <div class="flex items-center gap-2">
+          <div class="player-avatar">${(p.name || '?')[0].toUpperCase()}</div>
+          <span style="font-size:0.9rem; font-weight:600;">${p.name}</span>
+        </div>
+        <button class="btn-icon" style="width:28px; height:28px; font-size:0.8rem; border-color:var(--danger);" onclick="removePlayer('${id}')" title="Rimuovi giocatore">❌</button>
       </div>
     `).join('');
-  }
+  }  }
 
   const canStart = count >= 2;
   document.getElementById('host-start-btn').disabled = !canStart;
@@ -1049,13 +1052,20 @@ window.startGame = async function() {
   const updates = {};
   const pairs = {};
 
+const usedCodes = new Set();
+  function getUnique3DigitCode() {
+    let c;
+    do { c = generate3DigitCode(); } while (usedCodes.has(c));
+    usedCodes.add(c);
+    return c;
+  }
+
   for (let i = 0; i < numPairs; i++) {
     const symbol = symbols[i];
     const p1 = shuffledPlayers[i * 2];
     const p2 = shuffledPlayers[i * 2 + 1];
-    let code1 = generate3DigitCode();
-    let code2 = generate3DigitCode();
-    while (code2 === code1) code2 = generate3DigitCode();
+    let code1 = getUnique3DigitCode();
+    let code2 = getUnique3DigitCode();
 
     updates[`games/${state.gameCode}/players/${p1}/symbol`] = symbol;
     updates[`games/${state.gameCode}/players/${p1}/code`] = code1;
@@ -1068,7 +1078,6 @@ window.startGame = async function() {
       matched: false, matchedAt: null,
     };
   }
-
   if (soloPlayer) {
     updates[`games/${state.gameCode}/players/${soloPlayer}/symbol`] = "🎉";
     updates[`games/${state.gameCode}/players/${soloPlayer}/code`] = "000";
@@ -1196,6 +1205,15 @@ window.joinGame = async function() {
   const game = gameSnap.val();
   if (game.status !== 'waiting') {
     showError('join-error', 'La partita è già iniziata');
+    setLoading('join-btn', false);
+    return;
+  }
+
+  // 🔴 CONTROLLO NOMI DUPLICATI 🔴
+  const existingPlayers = Object.values(game.players || {});
+  const isDuplicate = existingPlayers.some(p => p.name.trim().toLowerCase() === name.toLowerCase());
+  if (isDuplicate) {
+    showError('join-error', 'Questo nome è già presente in stanza! Scegli un altro nome o aggiungi un’iniziale.');
     setLoading('join-btn', false);
     return;
   }
@@ -1404,6 +1422,10 @@ function checkUrlParams() {
   }
 }
 
+  window.removePlayer = async function(playerId) {
+  if (!state.gameCode) return;
+  await remove(ref(db, `games/${state.gameCode}/players/${playerId}`));
+};
 // =====================
 // BOOT
 // =====================
